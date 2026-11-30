@@ -35,7 +35,7 @@ export default function HasResults<T extends Constructor>(base: T)
 
         public clearResults(): this
         {
-            this.results.clear;
+            this.results.clear();
 
             return this;
         };

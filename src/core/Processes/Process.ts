@@ -4,11 +4,11 @@ export default class Process extends HasOptions(class {})
 {
     public name: string;
     public relations?: string[];
-    public action: (data: any) => boolean;
+    public action: (data: unknown) => boolean;
 
     public constructor(
         name: string,
-        action: (data: any) => boolean
+        action: (data: unknown) => boolean
     ) {
         super();
 

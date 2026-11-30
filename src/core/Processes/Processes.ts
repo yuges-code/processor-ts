@@ -10,35 +10,55 @@ export type ProcessData = {
 
 export default class Processes
 {
-    protected items: Process[];
+    protected items: Map<string, Process>;
 
     public constructor()
     {
-        this.items = [];
+        this.items = new Map();
     };
 
-    public length(): number
+    public set(process: Process): this
     {
-        return this.items.length;
-    };
-
-    public add(process: Process): this
-    {
-        const index = this.findIndex(process);
-
-        if (index !== -1) {
-            this.items.splice(index, 1);
-        }
-
-        this.items.push(process);
+        this.items.set(process.name, process);
 
         return this;
     };
 
+    public get(name: string): Process | undefined
+    {
+        return this.items.get(name);
+    };
+
+    public has(name: string): boolean
+    {
+        return this.items.has(name);
+    };
+
+    public delete(name: string): this
+    {
+        this.items.delete(name);
+
+        return this;
+    };
+
+    public clear(): this
+    {
+        this.items.clear();
+
+        return this;
+    }
+
+    public all(): Process[]
+    {
+        return [...this.items.values()];
+    };
+
     public each(callbackfn: (value: Process, index: number, array: Process[]) => void | false): void
     {
-        for (let index = 0; index < this.items.length; index++) {
-            const result = callbackfn(this.items[index], index, this.items);
+        const values = this.all();;
+
+        for (let index = 0; index < values.length; index++) {
+            const result = callbackfn(values[index], index, values);
             
             if (result === false) {
                 break;
@@ -48,8 +68,10 @@ export default class Processes
 
     public parse(processes: ProcessData[]): this
     {
+        this.clear();
+
         processes.forEach(process => {
-            this.add(
+            this.set(
                 new Process(process.name, process.action)
                     .setRelations(process.relations)
                     .setOptionsData(process.options)
@@ -59,30 +81,21 @@ export default class Processes
         return this;
     };
 
-    public find(process: Process): Process | undefined
-    {
-        return this.items.find(
-            item => item.name === process.name
-        );
-    };
-
-    public findIndex(process: Process): number
-    {
-        return this.items.findIndex(
-            item => item.name === process.name
-        );
-    };
-
     public findRelations(process: Process): Processes
     {
         const processes = new Processes();
 
         this.items.forEach(item => {
             if (process.relations?.includes(item.name)) {
-                processes.add(item);
+                processes.set(item);
             }
         });
 
         return processes;
+    };
+
+    public length(): number
+    {
+        return this.items.size;
     };
 };

@@ -6,9 +6,11 @@ import Processes from "./Processes/Processes";
 import HasProcesses from "./Processes/HasProcesses";
 import Options, { type Operator, type OptionsData } from "./Options/Options";
 
-export default class Processor extends HasVisits(HasResults(HasProcesses(HasOptions(class {}))))
+const Base = HasProcesses(HasResults(HasVisits(HasOptions(class {}))));
+
+export default class Processor extends Base
 {
-    public data: any;
+    public data!: unknown;
 
     public constructor()
     {
@@ -31,7 +33,7 @@ export default class Processor extends HasVisits(HasResults(HasProcesses(HasOpti
             : result;
     };
 
-    public runProcesses(processes: Processes, options: Options): boolean
+    public runProcesses(processes: Processes, options: Options): boolean | undefined
     {
         let result: boolean | undefined;
 
@@ -52,7 +54,7 @@ export default class Processor extends HasVisits(HasResults(HasProcesses(HasOpti
             }
         });
 
-        return result ??= true;
+        return result;
     };
 
     public runProcess(process: Process, options: Options): boolean
@@ -69,7 +71,7 @@ export default class Processor extends HasVisits(HasResults(HasProcesses(HasOpti
 
         this.addVisit(process);
 
-        let result: boolean
+        let result: boolean;
 
         try {
             result = process.action(this.data);
@@ -120,7 +122,7 @@ export default class Processor extends HasVisits(HasResults(HasProcesses(HasOpti
             : oldValue || newValue;
     };
 
-    public setData(data: any): this
+    public setData(data: unknown): this
     {
         this.data = data;
 
