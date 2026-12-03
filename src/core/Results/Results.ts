@@ -3,19 +3,19 @@ import Process from "../Processes/Process";
 
 export default class Results
 {
-    protected version: number;
+    protected dataVersion: number;
 
     protected items: Map<string, boolean>;
 
     public constructor()
     {
-        this.version = 0;
+        this.dataVersion = 0;
         this.items = new Map();
     };
 
     public invalidate(): this
     {
-        this.version++;
+        this.dataVersion++;
 
         this.items.clear();
 
@@ -43,21 +43,8 @@ export default class Results
 
     public key(process: Process, options: Options): string
     {
-        const data = options.get();
-        const relations = process.getRelations();
+        const relations = process.getRelations().join(',');
 
-        const normalized = {
-            data: {
-                version: this.version,
-            },
-            relations: relations.sort(),
-            options: {
-                operator: data.operator,
-                exhaustive: data.exhaustive,
-            },
-        };
-
-
-        return `${process.name}::${JSON.stringify(normalized)}`
-    }
+        return `${this.dataVersion}|${process.name}|${options.operator}|${options.exhaustive ? 1 : 0}|${relations}`;
+    };
 };

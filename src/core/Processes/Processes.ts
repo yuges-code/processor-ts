@@ -68,16 +68,18 @@ export default class Processes
         return this;
     };
 
-    public findRelations(relations: string[]): Processes
+    public findRelations(relations: readonly string[]): Processes
     {
         const processes = new Processes();
 
         relations.forEach(relation => {
             const process = this.get(relation);
 
-            if (process) {
-                processes.set(process);
+            if (! process) {
+                throw new Error(`Unknown relation: "${relation}".`);
             }
+
+            processes.set(process);
         });
 
         return processes;

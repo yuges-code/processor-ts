@@ -1,4 +1,3 @@
-
 type OptionsKeys = {
     [K in keyof Options]: Options[K] extends Function ? never : K;
 }[keyof Options];

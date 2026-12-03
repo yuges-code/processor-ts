@@ -4,6 +4,7 @@ export default class Process extends HasOptions(class {})
 {
     public name: string;
     protected relations: Set<string>;
+    protected sortedRelations: string[];
     public action: (data: unknown) => boolean;
 
     public constructor(
@@ -15,11 +16,12 @@ export default class Process extends HasOptions(class {})
         this.name = name;
         this.action = action;
         this.relations = new Set();
+        this.sortedRelations = [];
     };
 
-    public getRelations(): string[]
+    public getRelations(): readonly string[]
     {
-        return [...this.relations.values()];
+        return this.sortedRelations;
     };
 
     public setRelations(relations?: string[]): this
@@ -33,6 +35,8 @@ export default class Process extends HasOptions(class {})
         for (const relation of relations) {
             this.relations.add(relation);
         }
+
+        this.sortedRelations = [...this.relations].sort();
 
         return this;
     };

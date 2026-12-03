@@ -10,11 +10,13 @@ const Base = HasProcesses(HasResults(HasVisits(HasOptions(class {}))));
 
 export default class Processor extends Base
 {
-    protected data!: unknown;
+    protected data: unknown;
 
-    public constructor()
+    public constructor(data: unknown)
     {
         super();
+
+        this.data = data;
     };
 
     public process(options: Partial<OptionsData> = {})
@@ -67,6 +69,7 @@ export default class Processor extends Base
         this.addVisit(process);
 
         let result: boolean;
+        const processOptions = process.getOptions();
 
         try {
             result = process.action(this.data);
@@ -75,10 +78,10 @@ export default class Processor extends Base
                 throw new TypeError('The return type of action must be boolean.');
             }
 
-            if (! this.shouldShortCircuit(result, options)) {
+            if (! this.shouldShortCircuit(result, processOptions)) {
                 const executed = this.runRelations(process);
 
-                result = this.mergeResult(result, executed, options.operator);
+                result = this.mergeResult(result, executed, processOptions.operator);
             }
 
             this.setResult(process, options, result);

@@ -28,7 +28,7 @@ export default function HasResults<T extends Constructor>(base: T)
             return this.results.get(process, options);
         };
 
-        public getResults(): Results
+        public getResults(): Readonly<Results>
         {
             return this.results;
         };
