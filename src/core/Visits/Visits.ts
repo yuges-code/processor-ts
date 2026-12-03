@@ -19,7 +19,7 @@ export default class Visits
         this.items.delete(value);
 
         return this;
-    }
+    };
 
     public has(value: string): boolean
     {

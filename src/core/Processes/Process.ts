@@ -3,7 +3,7 @@ import HasOptions from "../Options/HasOptions";
 export default class Process extends HasOptions(class {})
 {
     public name: string;
-    public relations?: string[];
+    protected relations: Set<string>;
     public action: (data: unknown) => boolean;
 
     public constructor(
@@ -14,12 +14,24 @@ export default class Process extends HasOptions(class {})
 
         this.name = name;
         this.action = action;
+        this.relations = new Set();
+    };
+
+    public getRelations(): string[]
+    {
+        return [...this.relations.values()];
     };
 
     public setRelations(relations?: string[]): this
     {
-        if (Array.isArray(relations)) {
-            this.relations = relations
+        if (! Array.isArray(relations)) {
+            return this;
+        }
+
+        this.relations.clear();
+
+        for (const relation of relations) {
+            this.relations.add(relation);
         }
 
         return this;
@@ -27,7 +39,6 @@ export default class Process extends HasOptions(class {})
 
     public hasRelations(): boolean
     {
-        return Array.isArray(this.relations) &&
-            this.relations.length > 0;
+        return this.relations.size > 0;
     };
 };

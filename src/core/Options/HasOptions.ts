@@ -6,13 +6,18 @@ export default function HasOptions<T extends Constructor>(base: T)
 {
     return class extends base
     {
-        public options: Options;
+        protected options: Options;
 
         constructor(...args: any)
         {
             super(...args);
 
             this.options = new Options();
+        };
+
+        public getOptions(): Options
+        {
+            return this.options;
         };
 
         public setOptionsData(options?: Partial<OptionsData>): this

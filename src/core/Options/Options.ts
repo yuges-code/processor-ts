@@ -10,16 +10,40 @@ export type OptionsData = Pick<Options, OptionsKeys>;
 
 export default class Options
 {
-    public verbose: boolean = false;
-    public operator: Operator = 'and';
-    public exhaustive: boolean = false;
+    protected static readonly preset = {
+        verbose: false,
+        operator: 'and',
+        exhaustive: false,
+    } satisfies OptionsData;
+
+    public verbose: boolean;
+    public operator: Operator;
+    public exhaustive: boolean;
+
+    public constructor()
+    {
+        this.verbose = Options.preset.verbose;
+        this.operator = Options.preset.operator;
+        this.exhaustive = Options.preset.exhaustive;
+    };
 
     public set(options: Partial<OptionsData>): this
     {
         this
+            .reset()
             .setVerbose(options.verbose)
             .setOperator(options.operator)
             .setExhaustive(options.exhaustive);
+
+        return this;
+    };
+
+    public reset(): this
+    {
+        this
+            .setVerbose(Options.preset.verbose)
+            .setOperator(Options.preset.operator)
+            .setExhaustive(Options.preset.exhaustive);
 
         return this;
     };

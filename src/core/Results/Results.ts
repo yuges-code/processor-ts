@@ -3,11 +3,23 @@ import Process from "../Processes/Process";
 
 export default class Results
 {
+    protected version: number;
+
     protected items: Map<string, boolean>;
 
     public constructor()
     {
+        this.version = 0;
         this.items = new Map();
+    };
+
+    public invalidate(): this
+    {
+        this.version++;
+
+        this.items.clear();
+
+        return this;
     };
 
     public set(process: Process, options: Options, value: boolean): this
@@ -31,17 +43,21 @@ export default class Results
 
     public key(process: Process, options: Options): string
     {
+        const data = options.get();
+        const relations = process.getRelations();
+
         const normalized = {
-            relations: process.relations === undefined
-                ? undefined
-                : [...process.relations].sort(),
+            data: {
+                version: this.version,
+            },
+            relations: relations.sort(),
+            options: {
+                operator: data.operator,
+                exhaustive: data.exhaustive,
+            },
         };
 
-        const data = {
-            ...normalized,
-            ...options.get(),
-        };
 
-        return `${process.name}::${JSON.stringify(data)}`
+        return `${process.name}::${JSON.stringify(normalized)}`
     }
 };

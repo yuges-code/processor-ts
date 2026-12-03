@@ -15,6 +15,11 @@ export default function HasProcesses<T extends Constructor>(base: T)
             this.processes = new Processes();
         };
 
+        public getProcesses(): Processes
+        {
+            return this.processes;
+        };
+
         public setProcessesData(processes: ProcessData[]): this
         {
             this.processes.parse(processes);

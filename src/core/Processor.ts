@@ -10,7 +10,7 @@ const Base = HasProcesses(HasResults(HasVisits(HasOptions(class {}))));
 
 export default class Processor extends Base
 {
-    public data!: unknown;
+    protected data!: unknown;
 
     public constructor()
     {
@@ -33,31 +33,26 @@ export default class Processor extends Base
             : result;
     };
 
-    public runProcesses(processes: Processes, options: Options): boolean | undefined
+    protected runProcesses(processes: Processes, options: Options): boolean | undefined
     {
         let result: boolean | undefined;
 
-        processes.each(process => {
+        for (const process of processes.all()) {
             const executed = this.runProcess(process, options);
 
             result = result === undefined
                 ? executed
                 : this.mergeResult(result, executed, options.operator);
 
-            if (! options.exhaustive) {
-                if (
-                    (options.operator === 'or' && result === true) ||
-                    (options.operator === 'and' && result === false)
-                ) {
-                    return false;
-                }
+            if (this.shouldShortCircuit(result, options)) {
+                break;
             }
-        });
+        }
 
         return result;
     };
 
-    public runProcess(process: Process, options: Options): boolean
+    protected runProcess(process: Process, options: Options): boolean
     {
         const found = this.getResult(process, options);
 
@@ -66,7 +61,7 @@ export default class Processor extends Base
         }
 
         if (this.hasVisit(process)) {
-            throw new Error(`Cyclic dependency in the rules: ${process.name}`);
+            throw new Error(`Cyclic dependency in the rules: ${process.name}.`);
         }
 
         this.addVisit(process);
@@ -76,13 +71,11 @@ export default class Processor extends Base
         try {
             result = process.action(this.data);
 
-            if (
-                ! options.exhaustive &&
-                (
-                    (options.operator === 'or' && result === false) ||
-                    (options.operator === 'and' && result === true)
-                )
-            ) {
+            if (typeof result !== 'boolean') {
+                throw new TypeError('The return type of action must be boolean.');
+            }
+
+            if (! this.shouldShortCircuit(result, options)) {
                 const executed = this.runRelations(process);
 
                 result = this.mergeResult(result, executed, options.operator);
@@ -96,22 +89,22 @@ export default class Processor extends Base
         return result;
     };
 
-    public runRelations(process: Process): boolean | undefined
+    protected runRelations(process: Process): boolean | undefined
     {
-        if (!process.relations || !process.relations.length) {
+        if (! process.hasRelations()) {
             return undefined;
         }
 
-        const processes = this.processes.findRelations(process);
+        const processes = this.processes.findRelations(process.getRelations());
 
         if (! processes.length()) {
             return undefined;
         }
 
-        return this.runProcesses(processes, process.options);
+        return this.runProcesses(processes, process.getOptions());
     };
 
-    public mergeResult(oldValue: boolean, newValue?: boolean, operator?: Operator): boolean
+    protected mergeResult(oldValue: boolean, newValue?: boolean, operator?: Operator): boolean
     {
         if (newValue === undefined || operator === undefined) {
             return oldValue;
@@ -126,6 +119,22 @@ export default class Processor extends Base
     {
         this.data = data;
 
+        this.results.invalidate();
+
         return this;
+    };
+
+    public shouldShortCircuit(result: boolean, options: Options): boolean
+    {
+        if (! options.exhaustive) {
+            if (
+                (options.operator === 'or' && result === true) ||
+                (options.operator === 'and' && result === false)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     };
 };

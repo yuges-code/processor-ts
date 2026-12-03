@@ -53,19 +53,6 @@ export default class Processes
         return [...this.items.values()];
     };
 
-    public each(callbackfn: (value: Process, index: number, array: Process[]) => void | false): void
-    {
-        const values = this.all();;
-
-        for (let index = 0; index < values.length; index++) {
-            const result = callbackfn(values[index], index, values);
-            
-            if (result === false) {
-                break;
-            }
-        }
-    };
-
     public parse(processes: ProcessData[]): this
     {
         this.clear();
@@ -81,13 +68,15 @@ export default class Processes
         return this;
     };
 
-    public findRelations(process: Process): Processes
+    public findRelations(relations: string[]): Processes
     {
         const processes = new Processes();
 
-        this.items.forEach(item => {
-            if (process.relations?.includes(item.name)) {
-                processes.set(item);
+        relations.forEach(relation => {
+            const process = this.get(relation);
+
+            if (process) {
+                processes.set(process);
             }
         });
 
