@@ -6,7 +6,7 @@ export default function HasOptions<T extends Constructor>(base: T)
 {
     return class extends base
     {
-        protected options: Options;
+        public options: Options;
 
         constructor(...args: any)
         {

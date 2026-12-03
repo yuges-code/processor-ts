@@ -6,7 +6,7 @@ export default function HasProcesses<T extends Constructor>(base: T)
 {
     return class extends base
     {
-        protected processes: Processes;
+        public processes: Processes;
 
         constructor(...args: any)
         {

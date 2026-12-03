@@ -8,7 +8,7 @@ export default function HasResults<T extends Constructor>(base: T)
 {
     return class extends base
     {
-        protected results: Results;
+        public results: Results;
 
         constructor(...args: any) {
             super(...args);

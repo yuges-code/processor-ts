@@ -7,7 +7,7 @@ export default function HasVisits<T extends Constructor>(base: T)
 {
     return class extends base
     {
-        protected visits: Visits;
+        public visits: Visits;
 
         constructor(...args: any) {
             super(...args);
