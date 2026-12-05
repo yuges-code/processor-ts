@@ -25,7 +25,7 @@ export default class Processor extends Base
             .clearVisits()
             .clearResults()
             .setOptionsData(options)
-            .runProcesses(this.processes, this.options);
+            .runProcesses(this.processes.roots(), this.options);
 
         return this.options.verbose
             ? {

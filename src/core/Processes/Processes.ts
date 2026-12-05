@@ -3,6 +3,7 @@ import type { OptionsData } from "../Options/Options";
 
 export type ProcessData = {
     name: string,
+    lazy?: boolean,
     relations?: string[],
     options?: OptionsData,
     action: (data: any) => boolean,
@@ -46,11 +47,26 @@ export default class Processes
         this.items.clear();
 
         return this;
-    }
+    };
 
     public all(): Process[]
     {
         return [...this.items.values()];
+    };
+
+    public roots(): Processes
+    {
+        const processes = new Processes();
+
+        for (const process of this.items.values()) {
+            if (process.getLazy()) {
+                continue;
+            }
+
+            processes.set(process);
+        }
+
+        return processes;
     };
 
     public parse(processes: ProcessData[]): this
@@ -60,6 +76,7 @@ export default class Processes
         processes.forEach(process => {
             this.set(
                 new Process(process.name, process.action)
+                    .setLazy(process.lazy)
                     .setRelations(process.relations)
                     .setOptionsData(process.options)
             );

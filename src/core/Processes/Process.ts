@@ -3,20 +3,37 @@ import HasOptions from "../Options/HasOptions";
 export default class Process extends HasOptions(class {})
 {
     public name: string;
+    protected lazy: boolean;
     protected relations: Set<string>;
     protected sortedRelations: string[];
     public action: (data: unknown) => boolean;
 
     public constructor(
         name: string,
-        action: (data: unknown) => boolean
+        action: (data: unknown) => boolean,
+        lazy: boolean = false
     ) {
         super();
 
         this.name = name;
+        this.lazy = lazy;
         this.action = action;
         this.relations = new Set();
         this.sortedRelations = [];
+    };
+
+    public getLazy(): boolean
+    {
+        return this.lazy;
+    };
+
+    public setLazy(lazy?: boolean): this
+    {
+        if (typeof lazy === 'boolean') {
+            this.lazy = lazy;
+        }
+
+        return this;
     };
 
     public getRelations(): readonly string[]
