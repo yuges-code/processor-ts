@@ -1,14 +1,17 @@
+import type GConstructor from "../../types/GConstructor";
 import Processes, { type ProcessData } from "./Processes";
+import type HasProcessesInterface from "../../interfaces/HasProcessesInterface";
 
-type Constructor<T = object> = new (...args: any[]) => T;
-
-export default function HasProcesses<T extends Constructor>(base: T)
+export default function HasProcesses<TBase extends GConstructor>(base: TBase):
+    TBase & GConstructor<HasProcessesInterface>
 {
-    return class extends base
+    return class HasProcesses
+        extends base
+        implements HasProcessesInterface
     {
         public processes: Processes;
 
-        constructor(...args: any)
+        constructor(...args: any[])
         {
             super(...args);
 

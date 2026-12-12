@@ -1,16 +1,19 @@
 import Results from "./Results";
 import Options from "../Options/Options";
 import Process from "../Processes/Process";
+import type GConstructor from "../../types/GConstructor";
+import type HasResultsInterface from "../../interfaces/HasResultsInterface";
 
-type Constructor<T = object> = new (...args: any[]) => T;
-
-export default function HasResults<T extends Constructor>(base: T)
+export default function HasResults<TBase extends GConstructor>(base: TBase):
+    TBase & GConstructor<HasResultsInterface>
 {
-    return class extends base
+    return class HasResults
+        extends base
+        implements HasResultsInterface
     {
         public results: Results;
 
-        constructor(...args: any) {
+        constructor(...args: any[]) {
             super(...args);
 
             this.results = new Results();

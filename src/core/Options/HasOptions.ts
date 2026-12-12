@@ -1,14 +1,17 @@
 import Options, { type OptionsData } from "./Options";
+import type GConstructor from "../../types/GConstructor";
+import type HasOptionsInterface from "../../interfaces/HasOptionsInterface";
 
-type Constructor<T = object> = new (...args: any[]) => T;
-
-export default function HasOptions<T extends Constructor>(base: T)
+export default function HasOptions<TBase extends GConstructor>(base: TBase):
+    TBase & GConstructor<HasOptionsInterface>
 {
-    return class extends base
+    return class HasOptions
+        extends base
+        implements HasOptionsInterface
     {
         public options: Options;
 
-        constructor(...args: any)
+        constructor(...args: any[])
         {
             super(...args);
 

@@ -1,15 +1,18 @@
 import Visits from "./Visits";
 import Process from "../Processes/Process";
+import type GConstructor from "../../types/GConstructor";
+import type HasVisitsInterface from "../../interfaces/HasVisitsInterface";
 
-type Constructor<T = object> = new (...args: any[]) => T;
-
-export default function HasVisits<T extends Constructor>(base: T)
+export default function HasVisits<TBase extends GConstructor>(base: TBase):
+    TBase & GConstructor<HasVisitsInterface>
 {
-    return class extends base
+    return class HasVisits
+        extends base
+        implements HasVisitsInterface
     {
         public visits: Visits;
 
-        constructor(...args: any) {
+        constructor(...args: any[]) {
             super(...args);
 
             this.visits = new Visits();
