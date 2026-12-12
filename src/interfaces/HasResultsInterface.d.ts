@@ -4,9 +4,9 @@ import type Process from "../core/Processes/Process";
 
 export default interface HasResultsInterface
 {
-        results: Results;
-        getResult(process: Process, options: Options): boolean | undefined;
-        setResult(process: Process, options: Options, result: boolean): this;
-        getResults(): Readonly<Results>;
-        clearResults(): this;
+    results: Results;
+    getResult(process: Process, options: Options): boolean | undefined;
+    setResult(process: Process, options: Options, result: boolean): this;
+    getResults(): Readonly<Results>;
+    clearResults(): this;
 };

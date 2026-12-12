@@ -2,7 +2,7 @@
   "name": "@yuges/processor-ts",
   "description": "TS library for running processes",
   "private": false,
-  "version": "0.0.1",
+  "version": "0.0.2",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -29,7 +29,7 @@
   },
   "devDependencies": {
     "typescript": "~6.0.3",
-    "vite": "^8.2.2",
-    "vite-plugin-dts": "^5.1.2"
+    "unplugin-dts": "^1.1.2",
+    "vite": "^8.2.2"
   }
 }
