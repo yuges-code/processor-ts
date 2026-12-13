@@ -2,7 +2,7 @@
   "name": "@yuges/processor-ts",
   "description": "TS library for running processes",
   "private": false,
-  "version": "0.0.2",
+  "version": "0.0.3",
   "type": "module",
   "license": "MIT",
   "author": {
