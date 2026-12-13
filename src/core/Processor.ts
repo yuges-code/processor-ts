@@ -1,5 +1,6 @@
 import Process from "./Processes/Process";
 import HasVisits from "./Visits/HasVisits";
+import type Results from "./Results/Results";
 import HasOptions from "./Options/HasOptions";
 import HasResults from "./Results/HasResults";
 import Processes from "./Processes/Processes";
@@ -7,6 +8,11 @@ import HasProcesses from "./Processes/HasProcesses";
 import Options, { type Operator, type OptionsData } from "./Options/Options";
 
 const Base = HasProcesses(HasResults(HasVisits(HasOptions(class {}))));
+
+type VerboseResult = {
+    result: boolean | undefined;
+    results: Results;
+};
 
 export default class Processor extends Base
 {
@@ -19,7 +25,10 @@ export default class Processor extends Base
         this.data = data;
     };
 
-    public process(options: Partial<OptionsData> = {})
+    public process(options: Partial<OptionsData> & { verbose: true }): VerboseResult;
+    public process(options?: Partial<OptionsData> & { verbose?: false }): boolean | undefined;
+
+    public process(options: Partial<OptionsData> = {}): VerboseResult | boolean | undefined
     {
         const result = this
             .clearVisits()
@@ -30,7 +39,7 @@ export default class Processor extends Base
         return this.options.verbose
             ? {
                 result: result,
-                details: this.results,
+                results: this.results,
             }
             : result;
     };
