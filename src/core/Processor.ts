@@ -3,8 +3,8 @@ import HasVisits from "./Visits/HasVisits";
 import type Results from "./Results/Results";
 import HasOptions from "./Options/HasOptions";
 import HasResults from "./Results/HasResults";
-import Processes from "./Processes/Processes";
 import HasProcesses from "./Processes/HasProcesses";
+import Processes, { type ProcessData } from "./Processes/Processes";
 import Options, { type Operator, type OptionsData } from "./Options/Options";
 
 const Base = HasProcesses(HasResults(HasVisits(HasOptions(class {}))));
@@ -14,11 +14,11 @@ type VerboseResult = {
     results: Results;
 };
 
-export default class Processor extends Base
+export default class Processor<TData = unknown> extends Base
 {
-    protected data: unknown;
+    protected data?: TData;
 
-    public constructor(data: unknown)
+    public constructor(data?: TData)
     {
         super();
 
@@ -127,13 +127,13 @@ export default class Processor extends Base
             : oldValue || newValue;
     };
 
-    public setData(data: unknown): this
+    public setData<TNewData>(data: TNewData): Processor<TNewData>
     {
-        this.data = data;
+        (this as unknown as Processor<TNewData>).data = data;
 
         this.results.invalidate();
 
-        return this;
+        return this as unknown as Processor<TNewData>;
     };
 
     public shouldShortCircuit(result: boolean, options: Options): boolean
@@ -148,5 +148,10 @@ export default class Processor extends Base
         }
 
         return false;
+    };
+
+    public setProcessesData(processes: ProcessData<TData>[]): this
+    {
+        return super.setProcessesData(processes as ProcessData[]);
     };
 };

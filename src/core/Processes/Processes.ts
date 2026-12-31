@@ -1,12 +1,14 @@
 import Process from "./Process";
 import type { OptionsData } from "../Options/Options";
 
-export type ProcessData = {
+export type ProcessAction<TData = unknown> = (data: TData) => boolean;
+
+export type ProcessData<TData = unknown> = {
     name: string,
     lazy?: boolean,
     relations?: string[],
     options?: OptionsData,
-    action: (data: any) => boolean,
+    action: ProcessAction<TData>;
 };
 
 export default class Processes
